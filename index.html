@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<title>ULTRA PRO Асистент</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #070b14;
+  color: white;
+}
+
+header {
+  background: #111827;
+  padding: 15px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+#chat {
+  height: 70vh;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.msg {
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 10px;
+}
+
+.user { background: #2563eb; }
+.bot { background: #1f2937; }
+
+#bar {
+  display: flex;
+  padding: 10px;
+  gap: 5px;
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #22c55e;
+  color: white;
+  cursor: pointer;
+}
+
+.small {
+  font-size: 12px;
+  opacity: 0.7;
+  padding: 5px 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🚀 ULTRA PRO Асистент</header>
+
+<div class="small">Команди: шега | гатанка | смятай | преведи | обясни | факт</div>
+
+<div id="chat"></div>
+
+<div id="bar">
+  <input id="input" placeholder="Напиши нещо...">
+  <button onclick="send()">➡</button>
+</div>
+
+<script>
+let memory = JSON.parse(localStorage.getItem("memory") || "{}");
+
+function saveMemory(){
+  localStorage.setItem("memory", JSON.stringify(memory));
+}
+
+function add(text, cls){
+  let d = document.createElement("div");
+  d.className = "msg " + cls;
+  d.innerText = text;
+  document.getElementById("chat").appendChild(d);
+  document.getElementById("chat").scrollTop = 999999;
+}
+
+function speak(text){
+  let u = new SpeechSynthesisUtterance(text);
+  u.lang = "bg-BG";
+  speechSynthesis.speak(u);
+}
+
+function translate(word){
+  const dict = {
+    "hello":"здравей",
+    "how are you":"как си",
+    "cat":"котка",
+    "dog":"куче",
+    "good":"добър",
+    "thanks":"благодаря"
+  };
+  return dict[word.toLowerCase()] || "❌ Няма превод";
+}
+
+function math(text){
+  try {
+    text = text.replace(/[^0-9+\-*/().]/g,"");
+    return eval(text);
+  } catch {
+    return "❌ Грешка";
+  }
+}
+
+function joke(){
+  const j = [
+    "😂 Защо компютърът е студен? Защото Windows е отворен!",
+    "🤣 Учител: защо закъсня? ученик: защото бях тук утре!",
+    "😆 Какво прави нула на парти? Кръгли танци!"
+  ];
+  return j[Math.floor(Math.random()*j.length)];
+}
+
+function riddle(){
+  return "🧠 Гатанка: Колкото повече взимаш, толкова по-голям ставам. Какво съм? → дупка";
+}
+
+function fact(){
+  const f = [
+    "🌍 Земята се върти около слънцето.",
+    "🐙 Октоподите имат 3 сърца.",
+    "🧠 Мозъкът работи дори когато спиш."
+  ];
+  return f[Math.floor(Math.random()*f.length)];
+}
+
+function explain(t){
+  return "📘 " + t + " = тема, която можеш да разбереш с примери и практика.";
+}
+
+function botReply(text){
+  let t = text.toLowerCase();
+
+  // MEMORY (запомняне)
+  if(t.startsWith("запомни ")) {
+    let val = text.replace("запомни ","");
+    memory.note = val;
+    saveMemory();
+    return "🧠 Запомних: " + val;
+  }
+
+  if(t === "какво помниш") {
+    return memory.note ? "🧠 Помня: " + memory.note : "Нищо не помня още.";
+  }
+
+  // COMMANDS
+  if(t.startsWith("преведи "))
+    return "🌍 " + translate(t.replace("преведи ",""));
+
+  if(t.startsWith("смятай "))
+    return "➗ " + math(t.replace("смятай ",""));
+
+  if(t === "шега")
+    return joke();
+
+  if(t === "гатанка")
+    return riddle();
+
+  if(t === "факт")
+    return fact();
+
+  if(t.startsWith("обясни "))
+    return explain(t.replace("обясни ",""));
+
+  return "❓ Не разбирам. Опитай: шега / гатанка / смятай / преведи / факт / запомни";
+}
+
+function send(){
+  let input = document.getElementById("input");
+  let t = input.value;
+  if(!t) return;
+
+  add(t,"user");
+
+  let r = botReply(t);
+  add(r,"bot");
+  speak(r);
+
+  input.value="";
+}
+</script>
+
+</body>
+</html>
